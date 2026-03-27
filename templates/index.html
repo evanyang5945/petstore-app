@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 PetStore - 智能宠物商店</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+        
+        .search-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+        
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .preview-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .results-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .results-section h2 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .pet-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .pet-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .pet-info {
+            padding: 15px;
+        }
+        
+        .pet-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .pet-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        
+        .similarity-score {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .gallery-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+        
+        .gallery-section h2 {
+            margin-bottom: 30px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        
+        .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            opacity: 0.8;
+        }
+        
+        .tech-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            margin: 5px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 PetStore</h1>
+            <p>智能宠物商店 - 以图搜图，找到你的完美宠物</p>
+        </header>
+
+        <div class="stats-section" id="statsSection">
+            <div class="stat-card">
+                <div class="stat-icon">🐕</div>
+                <div class="stat-number" id="dogCount">-</div>
+                <div class="stat-label">可爱狗狗</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🐱</div>
+                <div class="stat-number" id="catCount">-</div>
+                <div class="stat-label">萌宠猫咪</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🐠</div>
+                <div class="stat-number" id="fishCount">-</div>
+                <div class="stat-label">美丽金鱼</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🦜</div>
+                <div class="stat-number" id="birdCount">-</div>
+                <div class="stat-label">彩色鸟儿</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <h2>📸 上传图片搜索相似宠物</h2>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <div class="upload-text">拖拽图片到此处，或点击上传</div>
+                <button class="upload-btn">选择图片</button>
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+            <img class="preview-image" id="previewImage" alt="预览">
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>正在搜索相似宠物...</p>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2>🔍 搜索结果</h2>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+        <div class="gallery-section">
+            <h2>🎨 宠物画廊</h2>
+            <div class="category-filter">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="dog">🐕 狗狗</button>
+                <button class="filter-btn" data-category="cat">🐱 猫咪</button>
+                <button class="filter-btn" data-category="fish">🐠 金鱼</button>
+                <button class="filter-btn" data-category="bird">🦜 鸟儿</button>
+            </div>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+
+        <footer>
+            <p>Powered by</p>
+            <div>
+                <span class="tech-badge">seekdb</span>
+                <span class="tech-badge">Vector Search</span>
+                <span class="tech-badge">Flask</span>
+            </div>
+            <p style="margin-top: 20px;">© 2026 PetStore - AI驱动的宠物商店</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM 元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewImage = document.getElementById('previewImage');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const galleryGrid = document.getElementById('galleryGrid');
+
+        // 点击上传
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // 文件选择
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        }
+
+        function handleFile(file) {
+            // 显示预览
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+                uploadArea.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+
+            // 上传并搜索
+            searchSimilarPets(file);
+        }
+
+        async function searchSimilarPets(file) {
+            loading.style.display = 'block';
+            resultsSection.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    body: formData
+                });
+                const results = await response.json();
+                displayResults(results);
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请重试');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResults(results) {
+            resultsGrid.innerHTML = '';
+            
+            results.forEach((pet, index) => {
+                const card = document.createElement('div');
+                card.className = 'pet-card';
+                card.innerHTML = `
+                    <img class="pet-image" src="${pet.image_url || '/api/pets/' + pet.id + '/image'}" alt="${pet.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400?text=Pet'">
+                    <div class="pet-info">
+                        <div class="pet-name">${pet.name}</div>
+                        <span class="pet-category">${getCategoryName(pet.category)}</span>
+                        <div class="similarity-score">相似度: ${(100 - pet.distance * 100).toFixed(1)}%</div>
+                    </div>
+                `;
+                resultsGrid.appendChild(card);
+            });
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                'dog': '狗狗',
+                'cat': '猫咪',
+                'fish': '金鱼',
+                'bird': '鸟儿'
+            };
+            return names[category] || category;
+        }
+
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                stats.categories.forEach(cat => {
+                    const element = document.getElementById(cat.category + 'Count');
+                    if (element) element.textContent = cat.count;
+                });
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        // 加载画廊
+        async function loadGallery(category = 'all') {
+            try {
+                const url = category === 'all' ? '/api/pets' : `/api/pets?category=${category}`;
+                const response = await fetch(url);
+                const pets = await response.json();
+                
+                galleryGrid.innerHTML = '';
+                pets.forEach(pet => {
+                    const item = document.createElement('div');
+                    item.className = 'gallery-item';
+                    item.innerHTML = `<img src="${pet.image_url || '/api/pets/' + pet.id + '/image'}" alt="${pet.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400?text=Pet'">`;
+                    galleryGrid.appendChild(item);
+                });
+            } catch (error) {
+                console.error('加载画廊失败:', error);
+            }
+        }
+
+        // 筛选按钮
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadGallery(btn.dataset.category);
+            });
+        });
+
+        // 初始化
+        loadStats();
+        loadGallery();
+    </script>
+</body>
+</html>
